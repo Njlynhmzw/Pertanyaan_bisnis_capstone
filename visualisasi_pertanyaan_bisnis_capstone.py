@@ -378,18 +378,22 @@ with tab4:
         mom_df['Growth_Omzet (%)'] = (mom_df['Selisih_Omzet'] / mom_df['Omzet_Sebelumnya']) * 100
         mom_df['Warna_Growth'] = np.where(mom_df['Growth_Omzet (%)'] >= 0, 'Naik (+)', 'Turun (-)')
 
+        mom_plot = mom_df.dropna(subset=['Growth_Omzet (%)']).copy()
+        urutan_bulan = mom_plot['Periode_Bulan'].tolist()
+
         fig4 = px.bar(
-            mom_df.dropna(subset=['Growth_Omzet (%)']),
+            mom_plot,
             x='Periode_Bulan', y='Growth_Omzet (%)',
             color='Warna_Growth',
             color_discrete_map={'Naik (+)': '#2ca02c', 'Turun (-)': '#d62728'},
+            category_orders={'Periode_Bulan': urutan_bulan},
             text_auto='.1f',
             title="Persentase Pertumbuhan Omzet Bulanan (MoM Growth %)",
             labels={'Periode_Bulan': 'Bulan', 'Growth_Omzet (%)': 'Pertumbuhan (%)'}
         )
         fig4.update_layout(xaxis_type='category')
         st.plotly_chart(fig4, use_container_width=True)
-
+        
         if len(mom_df) >= 2:
             last_m = mom_df.iloc[-1]
             prev_m = mom_df.iloc[-2]
